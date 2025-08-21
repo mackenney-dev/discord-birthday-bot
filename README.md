@@ -110,8 +110,4 @@ HEY! @everyone ES EL CUMPLEAÑOS DE @[user_ID]!! ¡cumple X años!
 
 ## Contributing
 
-Feel free to modify and improve this bot! Some ideas for enhancements:
-- Add birthday reminders (1 week before, 1 day before)
-- Add birthday themes or custom messages
-- Add birthday statistics
-- Add timezone support
+Feel free to modify and improve this bot!
