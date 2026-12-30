@@ -55,12 +55,15 @@ class BirthdayBot(commands.Bot):
         self.shutdown_event.set()
         await self.close()
     
-    @tasks.loop(hours=24)
+    @tasks.loop(time=datetime.time(hour=10, tzinfo=datetime.datetime.now().astimezone().tzinfo))
     async def check_birthdays(self):
         """Check for birthdays every day at 10:00 AM"""
-        now = datetime.datetime.now()
-        if now.hour == 10 and now.minute == 0:
-            await self.check_today_birthdays()
+        await self.check_today_birthdays()
+    
+    @check_birthdays.before_loop
+    async def before_check_birthdays(self):
+        """Wait until the bot knows its servers and members"""
+        await self.wait_until_ready()
     
     async def check_today_birthdays(self):
         """Check if today is someone's birthday and send notification"""
@@ -228,7 +231,7 @@ class BirthdayCommands(commands.Cog):
             return
         
         # Sort birthdays by next occurrence
-        today = datetime.datetime.now()
+        today = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
         sorted_birthdays = []
         
         for user_id, birthday_data in self.bot.birthdays.items():
@@ -537,9 +540,6 @@ def main():
                 print(f"Commands synced to guild: {guild.name}")
             except Exception as e:
                 print(f"Failed to sync to guild {guild.name}: {e}")
-        
-        # Start the birthday checking loop
-        bot.check_birthdays.start()
         
         # Start the terminal input listener
         asyncio.create_task(terminal_input_listener(bot))
